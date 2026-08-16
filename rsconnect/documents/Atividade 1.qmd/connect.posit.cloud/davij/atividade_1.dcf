@@ -1,0 +1,14 @@
+name: atividade_1
+title: Atividade 1
+username: davij
+account: davij
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a00209-77d1-5c99-0a03-c17a5abe4bc0
+bundleId:
+url: https://connect.posit.cloud/davij/content/01a00209-77d1-5c99-0a03-c17a5abe4bc0
+version: 1
+quarto_version: 1.8.26
+quarto_engines: knitr
+asMultiple: FALSE
+asStatic: FALSE

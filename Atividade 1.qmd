@@ -1,0 +1,303 @@
+---
+title: "**PRÁTICA ESTATÍSTICA II**"
+subtitle: "**ATIVIDADE AVALIATIVA 1**"
+author: "Davi Lucas (<davij@id.uff.br>) <br> Marcos Paulo (<mp_dias@id.uff.br>)"
+date: today
+date-format: "DD/MM/YYYY"
+institute: "Universidade Federal Fluminense"
+format:
+  revealjs:
+    center: false
+    css: custom.css
+    slide-number: true
+    incremental: false
+    transition: slide
+    background-transition: fade
+    width: 1280
+    height: 720
+    margin: 0.07
+    auto-stretch: false
+    number-sections: false
+---
+
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(out.width = "75%", fig.align = "center", echo = FALSE)
+
+```
+## Sobre o artigo
+
+- **Título:** Aplicabilidade de algoritmo de apoio à decisão na
+  avaliação perineal para o parto
+- **Autoras:** Mônica Bimbatti Nogueira Cesar, Maria Cristina
+  Gabrielloni, Sonia Regina Godinho de Lara, Márcia Barbieri
+- **Publicação:** Acta Paulista de Enfermagem, 2022
+- Escola Paulista de Enfermagem, Universidade Federal de São Paulo (UNIFESP)
+
+
+# **Introdução**
+
+## Prática motivadora do artigo
+
+- 1,4 milhão de partos vaginais por ano no Brasil
+  - ≈ 47% dos nascimentos anuais
+- A maioria apresenta algum tipo de trauma perineal:
+  - **Episiotomia:** corte intencional no períneo.
+  - **Laceração espontânea:** rompimento natural do tecido.
+- O trauma pode causar cicatrizes e sequelas.
+- Não existe consenso sobre quando realizar a episiotomia.
+- Dificuldade na avaliação do períneo e na padronização das condutas.
+- Necessidade de uma ferramenta para auxiliar a tomada de decisão.
+
+::: notes
+Contextualizar o problema: trauma perineal é comum, não há
+consenso sobre episiotomia, e falta padronização na avaliação.
+:::
+
+## Sobre a Pesquisa
+
+- **Objetivo:** desenvolver um algoritmo para avaliação perineal durante o parto.
+- Criar um **Sistema de Apoio à Decisão (SAD)**.
+- Avaliar sua **aplicabilidade e acurácia**.
+- Aplicação durante **305 partos realizados por enfermeiros**.
+
+::: notes
+ Apresentar objetivo e amostra de forma direta.
+:::
+
+## Métodos
+
+- Construção do algoritmo
+- Avaliação por especialistas
+- Criação do Sistema de Apoio à Decisão (SAD)
+- Aplicação em **305 partos**
+- Análise estatística:
+  - Teste Qui-quadrado
+  - Teste exato de Fisher
+  - Nível de significância: **p ≤ 0,05**
+
+::: notes
+ O algoritmo recebe informações sobre as condições maternas e
+fetais, como o tamanho do feto e características do períneo, e a
+partir dessas informações indica uma conduta. Depois de construído,
+foi avaliado por especialistas e transformado em um Sistema de Apoio
+à Decisão, usado em 305 partos por enfermeiros. Os resultados foram
+comparados entre os grupos que seguiram e que não seguiram a
+recomendação do sistema, usando o teste Qui-quadrado (para comparar
+proporções entre grupos) e o teste exato de Fisher (usou quando
+algum grupo teve poucos casos).
+:::
+
+# Algoritmo utilizado no estudo
+
+```{r}
+#| label: fig-metodo-chunk
+#| fig-cap: "Figura 1 - Algoritmo de apoio à decisão"
+#| out.width: "50%"
+knitr::include_graphics("Tabelas/Metodos.png")
+```
+
+::: notes
+Explicar que a arvore de decisão é complexa e deve ser vista no artigo completo
+:::
+
+# **Resultados**
+
+## Resultado principal
+
+- Em **93,1%** dos 305 partos, o profissional concordou com a
+  sugestão do sistema.
+- Nos outros **6,9%**, ele decidiu de forma diferente.
+- É essa divisão entre os dois grupos que as próximas tabelas
+  comparam.
+
+## Tabela 1 - O desfecho para a mãe e para o bebê
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{r}
+#| label: fig-tabela1-chunk
+#| fig-cap: "Tabela 1"
+#| out.width: "100%"
+knitr::include_graphics("Tabelas/Tabela1.png")
+```
+:::
+
+::: {.column width="45%"}
+- *Apgar: nota de 0 a 10 dada ao bebê ao nascer; abaixo de 7 é sinal
+  de atenção.*
+- Seguindo o SAD: laceração grave em **13,4%**; Apgar baixo em
+  **0,4%**.
+- Não seguindo o SAD: laceração grave sobe para **28,6%**; Apgar baixo para
+  **9,5%**.
+- Diferença confirmada pelo teste de Fisher (**p = 0,013**).
+:::
+
+
+::::
+
+::: notes
+Seguir a recomendação do algoritmo causou desfechos mais tranquilos tanto para a mãe (menos lacerações graves)
+quanto para o recém-nascido (Apgar mais alto no 5º minuto).
+:::
+
+## Cálculo - Tabela 1 (dados)
+
+```{r, echo=FALSE}
+O_apgar <- matrix(
+  c(283, 19,
+    1,    2),
+  nrow = 2, byrow = TRUE,
+  dimnames = list(c("Apgar ≥ 7", "Apgar < 7"),
+                   c("Concordou", "Não Concordou"))
+)
+
+teste_apgar <- chisq.test(O_apgar, correct = FALSE)
+E_apgar <- teste_apgar$expected
+desvios_apgar <- O_apgar - E_apgar
+chi2_apgar <- sum((desvios_apgar^2) / E_apgar)
+fisher_apgar <- fisher.test(O_apgar, alternative = "greater")
+
+knitr::kable(O_apgar, caption = "Observado (O)")
+```
+
+```{r, echo=FALSE}
+knitr::kable(round(E_apgar, 2), caption = "Esperado (E), sob H0")
+```
+
+[**H₀:** não há associação entre o Apgar no 5º minuto e a concordância
+entre profissional e SAD.<br>
+**H₁:** há associação entre o Apgar no 5º minuto e a concordância
+entre profissional e SAD.]{.hipoteses}
+
+::: notes
+[~6s] Observado é o que aconteceu de verdade nos 305 partos.
+Esperado é o que aconteceria se não houvesse nenhuma relação entre
+Apgar e concordância — é a base de comparação do teste.
+:::
+
+## Cálculo - Tabela 1 (teste)
+
+```{r, echo=FALSE}
+knitr::kable(round(desvios_apgar, 2), caption = "Desvio (O - E)")
+```
+
+**χ²** = `r round(chi2_apgar, 2)` (não usada como p-valor — $E_{22}$ = `r round(E_apgar[2,2],2)` $< 5$)
+
+**Teste exato de Fisher** (probabilidade hipergeométrica, margens fixas):
+
+$$P(\text{tabela}) = \frac{\binom{302}{283}\binom{3}{1}}{\binom{305}{284}} = 0{,}0127$$
+
+p = 0,0127 (tabela observada) + 0,0003 (mais extrema) = **0,013**
+
+Logo, como **p-valor < 0,05**, pode-se Rejeitar H0 ao nível de significância de 5%
+
+::: notes
+[~9s] O Qui-quadrado não vale aqui por causa da célula pequena, então
+usamos Fisher — soma das probabilidades da tabela observada e de
+tabelas ainda mais extremas — dá 0,013, o mesmo valor da Tabela 1.
+:::
+
+## Tabela 2 - Porque houve discordância
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{r}
+#| label: fig-tabela2-chunk
+#| fig-cap: "Tabela 2"
+#| out.width: "100%"
+knitr::include_graphics("Tabelas/Tabela2.png")
+```
+:::
+
+::: {.column width="45%"}
+- **Tamanho do bebê**: feto grande em 70,6% das discordâncias, contra
+  13,0% nas concordâncias.
+- **Períneo pouco elástico**: presente em 23,8% das discordâncias,
+  contra 1,4% nas concordâncias.
+- Ambas confirmadas pelo teste de Fisher (**p < 0,001**).
+- Ausculta fetal: sem diferença relevante.
+:::
+
+::::
+
+::: notes
+Feto grande e períneo pouco elástico são os fatores que mais
+levam o profissional a não escolher o algoritmo —
+provavelmente por serem situações em que o julgamento clínico pesa
+mais que uma regra fixa.
+:::
+
+## Tabela 3 - Análise sobre as complicações
+
+:::: {.columns}
+
+::: {.column width="55%"}
+```{r}
+#| label: fig-tabela3-chunk
+#| fig-cap: "Tabela 3"
+#| out.width: "100%"
+knitr::include_graphics("Tabelas/Tabela3.png")
+```
+:::
+
+::: {.column width="45%"}
+- Quanto mais eventos adversos, maior a discordância com o sistema.
+- Com 2 eventos: discordância de 66,7%.
+- Com 3 eventos: discordância de 100%.
+- Confirmado pelo teste exato de Fisher (**p = 0,001**).
+:::
+
+::::
+
+::: notes
+Partos com mais complicações estão concentrados justamente
+nos casos em que o profissional decidiu ir contra a sugestão do
+algoritmo.
+:::
+
+# **Conclusão**
+
+## Síntese dos achados
+
+- O sistema e a decisão do profissional coincidiram em **93,1%** dos
+  partos.
+- Seguir o sistema esteve associado a:
+  - Menos lacerações de 2º/3º grau
+  - Menos casos de Apgar < 7
+  - Menos eventos adversos acumulados
+- Fatores que mais motivaram a divergência: **feto grande** e
+  **períneo pouco elástico**.
+
+::: notes
+Recapitular
+:::
+
+## Importância dos testes estatísticos
+
+- O Qui-quadrado e o teste de Fisher mostraram que essas diferenças
+  entre os grupos não aconteceram por acaso.
+- Foi assim que os pesquisadores conseguiram **provar**, e não apenas
+  sugerir, que seguir o sistema estava ligado a menos complicações.
+
+::: notes
+Explicar o papel dos testes na validação estatística
+:::
+
+## Contribuição para a sociedade
+
+- Ferramenta de **baixo custo**, acessível pela internet, sem
+  necessidade de instalar programa.
+- Ajuda a **padronizar** a avaliação do períneo entre diferentes
+  profissionais e níveis de experiência.
+- Pode **diminuir complicações** para a mãe e o bebê .
+- Apoia especialmente profissionais **menos experientes**, sem
+  substituir o julgamento clínico.
+
+::: notes
+Terminar falando do impacto prático e social da pesquisa.
+:::
